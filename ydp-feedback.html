@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>영단플 피드백 설문</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js" crossorigin="anonymous"></script>
+<style>
+:root {
+  --color-primary: rgb(0, 122, 255);
+  --color-accent: rgb(255, 149, 0);
+  --color-success: rgb(52, 199, 89);
+  --color-danger: rgb(255, 59, 48);
+
+  --color-gray-300: rgb(209, 209, 214);
+
+  --color-text-primary: rgb(0, 0, 0);
+  --color-text-secondary: rgba(60, 60, 67, 0.6);
+  --color-text-tertiary: rgba(60, 60, 67, 0.3);
+
+  --color-bg-primary: rgb(255, 255, 255);
+  --color-bg-secondary: rgb(242, 242, 247);
+
+  --color-fill-tertiary: rgba(118, 118, 128, 0.12);
+  --color-fill-quaternary: rgba(116, 116, 128, 0.08);
+
+  --color-separator: rgba(60, 60, 67, 0.29);
+  --color-selection: rgba(0, 122, 255, 0.15);
+
+  --color-vocabulary: rgb(175, 82, 222);
+  --color-reading: rgb(0, 122, 255);
+  --color-planner: rgb(255, 149, 0);
+  --color-statistics: rgb(52, 199, 89);
+
+  --font-sans-korean: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Malgun Gothic", "맑은 고딕", "Noto Sans KR", sans-serif;
+
+  --font-size-11: 11px;
+  --font-size-12: 12px;
+  --font-size-13: 13px;
+  --font-size-15: 15px;
+  --font-size-17: 17px;
+  --font-size-28: 28px;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.3;
+  --line-height-normal: 1.45;
+  --line-height-relaxed: 1.6;
+
+  --letter-spacing-tight: -0.3px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.16);
+
+  --accent: #007AFF;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans-korean);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  background:
+    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--accent) 9%, var(--color-bg-secondary)) 0%, var(--color-bg-secondary) 60%);
+}
+.phone {
+  width: 100%;
+  max-width: 460px;
+  min-height: 100vh;
+  background: var(--color-bg-primary);
+  position: relative;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.04);
+}
+@media (min-width: 480px) {
+  .page { padding: 0; }
+  .phone { box-shadow: var(--shadow-xl); }
+}
+textarea { font-family: var(--font-sans-korean); }
+::selection { background: var(--color-selection); }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes shakeX { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@keyframes ringSpin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+/* ───────────── tweaks-panel (inlined) ───────────── */
+const __TWEAKS_STYLE = `
+  .twk-panel{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:280px;
+    max-height:calc(100vh - 32px);display:flex;flex-direction:column;
+    transform:scale(var(--dc-inv-zoom,1));transform-origin:bottom right;
+    background:rgba(250,249,247,.78);color:#29261b;
+    -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+    border:.5px solid rgba(255,255,255,.6);border-radius:14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 12px 40px rgba(0,0,0,.18);
+    font:11.5px/1.4 ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden}
+  .twk-hd{display:flex;align-items:center;justify-content:space-between;
+    padding:10px 8px 10px 14px;cursor:move;user-select:none}
+  .twk-hd b{font-size:12px;font-weight:600;letter-spacing:.01em}
+  .twk-x{appearance:none;border:0;background:transparent;color:rgba(41,38,27,.55);
+    width:22px;height:22px;border-radius:6px;cursor:default;font-size:13px;line-height:1}
+  .twk-x:hover{background:rgba(0,0,0,.06);color:#29261b}
+  .twk-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;
+    overflow-y:auto;overflow-x:hidden;min-height:0;
+    scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.15) transparent}
+  .twk-row{display:flex;flex-direction:column;gap:5px}
+  .twk-row-h{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+  .twk-lbl{display:flex;justify-content:space-between;align-items:baseline;color:rgba(41,38,27,.72)}
+  .twk-lbl>span:first-child{font-weight:500}
+  .twk-val{color:rgba(41,38,27,.5);font-variant-numeric:tabular-nums}
+  .twk-sect{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    color:rgba(41,38,27,.45);padding:10px 0 0}
+  .twk-sect:first-child{padding-top:0}
+  .twk-toggle{position:relative;width:32px;height:18px;border:0;border-radius:999px;
+    background:rgba(0,0,0,.15);transition:background .15s;cursor:default;padding:0}
+  .twk-toggle[data-on="1"]{background:#34c759}
+  .twk-toggle i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+  .twk-toggle[data-on="1"] i{transform:translateX(14px)}
+  .twk-chips{display:flex;gap:6px}
+  .twk-chip{position:relative;appearance:none;flex:1;min-width:0;height:46px;
+    padding:0;border:0;border-radius:6px;overflow:hidden;cursor:default;
+    box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06);
+    transition:transform .12s cubic-bezier(.3,.7,.4,1),box-shadow .12s}
+  .twk-chip:hover{transform:translateY(-1px);box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.12)}
+  .twk-chip[data-on="1"]{box-shadow:0 0 0 1.5px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.15)}
+  .twk-chip svg{position:absolute;top:6px;left:6px;width:13px;height:13px;
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+`;
+
+function useTweaks(defaults) {
+  const [values, setValues] = React.useState(defaults);
+  const setTweak = React.useCallback((keyOrEdits, val) => {
+    const edits = typeof keyOrEdits === 'object' && keyOrEdits !== null ? keyOrEdits : { [keyOrEdits]: val };
+    setValues((prev) => ({ ...prev, ...edits }));
+    try { window.parent.postMessage({ type: '__edit_mode_set_keys', edits }, '*'); } catch (e) {}
+    window.dispatchEvent(new CustomEvent('tweakchange', { detail: edits }));
+  }, []);
+  return [values, setTweak];
+}
+
+function TweaksPanel({ title = 'Tweaks', children }) {
+  const [open, setOpen] = React.useState(false);
+  const dragRef = React.useRef(null);
+  const offsetRef = React.useRef({ x: 16, y: 16 });
+  const PAD = 16;
+  const clampToViewport = React.useCallback(() => {
+    const panel = dragRef.current;
+    if (!panel) return;
+    const w = panel.offsetWidth, h = panel.offsetHeight;
+    const maxRight = Math.max(PAD, window.innerWidth - w - PAD);
+    const maxBottom = Math.max(PAD, window.innerHeight - h - PAD);
+    offsetRef.current = {
+      x: Math.min(maxRight, Math.max(PAD, offsetRef.current.x)),
+      y: Math.min(maxBottom, Math.max(PAD, offsetRef.current.y)),
+    };
+    panel.style.right = offsetRef.current.x + 'px';
+    panel.style.bottom = offsetRef.current.y + 'px';
+  }, []);
+  React.useEffect(() => {
+    if (!open) return;
+    clampToViewport();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', clampToViewport);
+      return () => window.removeEventListener('resize', clampToViewport);
+    }
+    const ro = new ResizeObserver(clampToViewport);
+    ro.observe(document.documentElement);
+    return () => ro.disconnect();
+  }, [open, clampToViewport]);
+  React.useEffect(() => {
+    const onMsg = (e) => {
+      const t = e && e.data && e.data.type;
+      if (t === '__activate_edit_mode') setOpen(true);
+      else if (t === '__deactivate_edit_mode') setOpen(false);
+    };
+    window.addEventListener('message', onMsg);
+    try { window.parent.postMessage({ type: '__edit_mode_available' }, '*'); } catch (e) {}
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+  const dismiss = () => { setOpen(false); try { window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*'); } catch (e) {} };
+  const onDragStart = (e) => {
+    const panel = dragRef.current;
+    if (!panel) return;
+    const r = panel.getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY;
+    const startRight = window.innerWidth - r.right;
+    const startBottom = window.innerHeight - r.bottom;
+    const move = (ev) => { offsetRef.current = { x: startRight - (ev.clientX - sx), y: startBottom - (ev.clientY - sy) }; clampToViewport(); };
+    const up = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+  };
+  if (!open) return null;
+  return (
+    <React.Fragment>
+      <style>{__TWEAKS_STYLE}</style>
+      <div ref={dragRef} className="twk-panel" data-omelette-chrome="" style={{ right: offsetRef.current.x, bottom: offsetRef.current.y }}>
+        <div className="twk-hd" onMouseDown={onDragStart}>
+          <b>{title}</b>
+          <button className="twk-x" aria-label="Close tweaks" onMouseDown={(e) => e.stopPropagation()} onClick={dismiss}>✕</button>
+        </div>
+        <div className="twk-body">{children}</div>
+      </div>
+    </React.Fragment>
+  );
+}
+
+function TweakSection({ label, children }) { return <React.Fragment><div className="twk-sect">{label}</div>{children}</React.Fragment>; }
+function TweakRow({ label, value, children, inline = false }) {
+  return (
+    <div className={inline ? 'twk-row twk-row-h' : 'twk-row'}>
+      <div className="twk-lbl"><span>{label}</span>{value != null && <span className="twk-val">{value}</span>}</div>
+      {children}
+    </div>
+  );
+}
+function TweakToggle({ label, value, onChange }) {
+  return (
+    <div className="twk-row twk-row-h">
+      <div className="twk-lbl"><span>{label}</span></div>
+      <button type="button" className="twk-toggle" data-on={value ? '1' : '0'} role="switch" aria-checked={!!value} onClick={() => onChange(!value)}><i /></button>
+    </div>
+  );
+}
+function __twkIsLight(hex) {
+  const h = String(hex).replace('#', '');
+  const x = h.length === 3 ? h.replace(/./g, (c) => c + c) : h.padEnd(6, '0');
+  const n = parseInt(x.slice(0, 6), 16);
+  if (Number.isNaN(n)) return true;
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return r * 299 + g * 587 + b * 114 > 148000;
+}
+const __TwkCheck = ({ light }) => (
+  <svg viewBox="0 0 14 14" aria-hidden="true">
+    <path d="M3 7.2 5.8 10 11 4.2" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" stroke={light ? 'rgba(0,0,0,.78)' : '#fff'} />
+  </svg>
+);
+function TweakColor({ label, value, options, onChange }) {
+  const key = (o) => String(JSON.stringify(o)).toLowerCase();
+  const cur = key(value);
+  return (
+    <TweakRow label={label}>
+      <div className="twk-chips" role="radiogroup">
+        {options.map((o, i) => {
+          const colors = Array.isArray(o) ? o : [o];
+          const hero = colors[0];
+          const on = key(o) === cur;
+          return (
+            <button key={i} type="button" className="twk-chip" role="radio" aria-checked={on} data-on={on ? '1' : '0'}
+                    aria-label={colors.join(', ')} style={{ background: hero }} onClick={() => onChange(o)}>
+              {on && <__TwkCheck light={__twkIsLight(hero)} />}
+            </button>
+          );
+        })}
+      </div>
+    </TweakRow>
+  );
+}
+Object.assign(window, { useTweaks, TweaksPanel, TweakSection, TweakRow, TweakToggle, TweakColor });
+</script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accent": "#007AFF",
+  "showExtra": true,
+  "requireName": false
+}/*EDITMODE-END*/;
+
+const QUESTIONS = [
+  { key: "add", color: "var(--color-reading)", emoji: "✨",
+    label: "추가했으면 하는 기능이 있나요?",
+    help: "있으면 좋겠다 싶었던 기능을 자유롭게 적어주세요.",
+    ph: "예) 단어장에 발음 듣기 버튼이 있으면 좋겠어요" },
+  { key: "problem", color: "var(--color-danger)", emoji: "🐞",
+    label: "불편했거나 문제가 있던 점은?",
+    help: "버그, 헷갈렸던 부분, 막혔던 순간 무엇이든 좋아요.",
+    ph: "예) 지문 분석에서 긴 문장은 줄바꿈이 어색했어요" },
+  { key: "improve", color: "var(--color-planner)", emoji: "🔧",
+    label: "이건 이렇게 개선됐으면!",
+    help: "지금도 쓸 만하지만 더 나아졌으면 하는 점이요.",
+    ph: "예) 플래너 알림 시간을 직접 정할 수 있으면 좋겠어요" },
+  { key: "ui", color: "var(--color-vocabulary)", emoji: "🎨",
+    label: "디자인·화면(UI)은 어땠나요?",
+    help: "보기 편한지, 예쁜지, 글씨 크기나 색은 괜찮은지요.",
+    ph: "예) 전체적으로 깔끔한데 통계 화면 글씨가 조금 작아요" },
+];
+
+const EXTRA = {
+  key: "extra", color: "var(--color-statistics)", emoji: "💬", big: true,
+  label: "자유롭게 하고 싶은 말",
+  help: "위 항목에 없어도 좋아요. 떠오르는 생각을 마음껏 적어주세요.",
+  ph: "형식 없이 편하게 적어주세요.\n칭찬, 불만, 아이디어, 응원 무엇이든 환영이에요 🙌",
+};
+
+const ALL_Q = [...QUESTIONS, EXTRA];
+
+/* ── 응답 저장소 (공유 스토리지, 미지원 시 메모리 폴백) ── */
+const memStore = {};
+async function saveResponse(entry) {
+  try { if (window.storage) { await window.storage.set("fb:" + entry.id, JSON.stringify(entry), true); return; } } catch (e) {}
+  memStore["fb:" + entry.id] = entry;
+}
+async function listResponses() {
+  try {
+    if (window.storage) {
+      const res = await window.storage.list("fb:", true);
+      const keys = (res && res.keys) || [];
+      const out = [];
+      for (const k of keys) {
+        try { const r = await window.storage.get(k, true); if (r && r.value) out.push(JSON.parse(r.value)); } catch (e) {}
+      }
+      return out;
+    }
+  } catch (e) {}
+  return Object.values(memStore);
+}
+async function deleteResponse(id) {
+  try { if (window.storage) await window.storage.delete("fb:" + id, true); } catch (e) {}
+  delete memStore["fb:" + id];
+}
+function fmtTime(t) {
+  const d = new Date(t), p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function AutoTextarea({ value, onChange, placeholder, maxLength = 500, accent, minHeight = 64 }) {
+  const ref = useRef(null);
+  const resize = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.max(el.scrollHeight, minHeight) + "px";
+  };
+  useEffect(resize, [value]);
+  const [focused, setFocused] = useState(false);
+  return (
+    <div style={{ position: "relative" }}>
+      <textarea ref={ref} value={value} maxLength={maxLength} placeholder={placeholder}
+        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+        onChange={(e) => onChange(e.target.value)}
+        style={{
+          width: "100%", minHeight: minHeight, resize: "none", border: "none", outline: "none",
+          background: "var(--color-fill-quaternary)", borderRadius: "var(--radius-md)",
+          padding: "12px 14px", fontSize: "var(--font-size-17)", lineHeight: "var(--line-height-normal)",
+          color: "var(--color-text-primary)",
+          boxShadow: focused ? `inset 0 0 0 2px ${accent}` : "inset 0 0 0 1px var(--color-separator)",
+          transition: "box-shadow 0.18s ease",
+        }} />
+      <div style={{
+        position: "absolute", right: 10, bottom: 8, fontSize: "var(--font-size-11)",
+        color: value.length > maxLength - 40 ? "var(--color-danger)" : "var(--color-text-tertiary)",
+        pointerEvents: "none",
+      }}>{value.length}/{maxLength}</div>
+    </div>
+  );
+}
+
+function QuestionCard({ q, index, value, onChange, accent }) {
+  const filled = value.trim().length > 0;
+  return (
+    <section style={{
+      background: "var(--color-bg-primary)", borderRadius: "var(--radius-lg)",
+      padding: "var(--space-5) var(--space-4) var(--space-4)", boxShadow: "var(--shadow-sm)",
+      animation: "fadeUp 0.4s ease both", animationDelay: (0.04 * index) + "s",
+    }}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: "var(--space-3)", marginBottom: "var(--space-1)" }}>
+        <div style={{
+          flexShrink: 0, width: 34, height: 34, borderRadius: "var(--radius-md)",
+          background: `color-mix(in srgb, ${q.color} 14%, white)`,
+          display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18,
+        }}>{q.emoji}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{
+            fontSize: "var(--font-size-17)", fontWeight: "var(--font-weight-semibold)",
+            lineHeight: "var(--line-height-tight)", letterSpacing: "var(--letter-spacing-tight)",
+          }}>{q.label} <span style={{ fontSize: "var(--font-size-13)", fontWeight: "var(--font-weight-regular)", color: "var(--color-text-tertiary)" }}>(선택)</span></div>
+          <div style={{
+            fontSize: "var(--font-size-13)", color: "var(--color-text-secondary)",
+            marginTop: 3, lineHeight: "var(--line-height-normal)",
+          }}>{q.help}</div>
+        </div>
+        <div style={{
+          flexShrink: 0, width: 18, height: 18, marginTop: 2, borderRadius: "var(--radius-full)",
+          background: filled ? q.color : "transparent",
+          boxShadow: filled ? "none" : "inset 0 0 0 1.5px var(--color-gray-300)",
+          display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s ease",
+        }}>
+          {filled && (<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>)}
+        </div>
+      </div>
+      <div style={{ marginTop: "var(--space-3)" }}>
+        <AutoTextarea value={value} onChange={onChange} placeholder={q.ph} accent={q.color}
+          maxLength={q.big ? 1000 : 500} minHeight={q.big ? 128 : 64} />
+      </div>
+    </section>
+  );
+}
+
+/* ── 앱 아이콘 (길게 누르면 관리자 화면) ── */
+function AppIcon({ onLongPress }) {
+  const timerRef = useRef(null);
+  const firedRef = useRef(false);
+  const [progress, setProgress] = useState(0);
+  const rafRef = useRef(null);
+  const HOLD = 2000;
+
+  const start = (e) => {
+    firedRef.current = false;
+    const t0 = Date.now();
+    const tick = () => {
+      const p = Math.min(1, (Date.now() - t0) / HOLD);
+      setProgress(p);
+      if (p < 1) rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    timerRef.current = setTimeout(() => {
+      firedRef.current = true;
+      setProgress(0);
+      if (navigator.vibrate) { try { navigator.vibrate(20); } catch (e) {} }
+      onLongPress();
+    }, HOLD);
+  };
+  const end = () => {
+    clearTimeout(timerRef.current);
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    setProgress(0);
+  };
+
+  const bars = [
+    { c: "var(--color-reading)", w: "100%" },
+    { c: "var(--color-vocabulary)", w: "72%" },
+    { c: "var(--color-planner)", w: "86%" },
+  ];
+  const R = 40, C = 2 * Math.PI * R;
+  return (
+    <div style={{ position: "relative", width: 96, height: 96, display: "flex", alignItems: "center", justifyContent: "center", userSelect: "none" }}>
+      {progress > 0 && (
+        <svg width="96" height="96" viewBox="0 0 96 96" style={{ position: "absolute", top: 0, left: 0, transform: "rotate(-90deg)", pointerEvents: "none" }}>
+          <circle cx="48" cy="48" r={R} fill="none" stroke="var(--accent)" strokeWidth="3"
+            strokeDasharray={C} strokeDashoffset={C * (1 - progress)} strokeLinecap="round" opacity="0.9" />
+        </svg>
+      )}
+      <div
+        onMouseDown={start} onMouseUp={end} onMouseLeave={end}
+        onTouchStart={start} onTouchEnd={end} onTouchCancel={end}
+        onContextMenu={(e) => e.preventDefault()}
+        style={{
+          width: 76, height: 76, borderRadius: 20, background: "var(--color-bg-primary)",
+          boxShadow: "var(--shadow-lg)", display: "flex", flexDirection: "column",
+          justifyContent: "center", gap: 7, padding: "0 16px", cursor: "pointer",
+          transform: progress > 0 ? "scale(0.96)" : "none", transition: "transform 0.12s ease",
+          WebkitTouchCallout: "none",
+        }}>
+        {bars.map((b, i) => (<div key={i} style={{ height: 8, width: b.w, borderRadius: "var(--radius-full)", background: b.c }}></div>))}
+      </div>
+    </div>
+  );
+}
+
+function ProgressBar({ done, total, accent }) {
+  const pct = Math.round((done / total) * 100);
+  return (
+    <div style={{
+      position: "sticky", top: 0, zIndex: 50, background: "rgba(255,255,255,0.82)",
+      backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
+      borderBottom: "1px solid var(--color-separator)", padding: "10px var(--space-4)",
+    }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 7 }}>
+        <span style={{ fontSize: "var(--font-size-13)", fontWeight: "var(--font-weight-semibold)" }}>영단플 피드백</span>
+        <span style={{ fontSize: "var(--font-size-12)", color: "var(--color-text-secondary)" }}>{done}/{total} 응답</span>
+      </div>
+      <div style={{ height: 5, background: "var(--color-fill-tertiary)", borderRadius: "var(--radius-full)", overflow: "hidden" }}>
+        <div style={{ height: "100%", width: pct + "%", background: accent, borderRadius: "var(--radius-full)", transition: "width 0.35s cubic-bezier(.2,.8,.2,1)" }}></div>
+      </div>
+    </div>
+  );
+}
+
+function ThankYou({ count, accent, onReset }) {
+  return (
+    <div style={{
+      minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center",
+      justifyContent: "center", textAlign: "center", padding: "var(--space-8) var(--space-6)",
+    }}>
+      <div style={{
+        width: 96, height: 96, borderRadius: "var(--radius-full)",
+        background: "color-mix(in srgb, var(--color-success) 14%, white)",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        animation: "pop 0.5s cubic-bezier(.2,.9,.3,1.2) both", marginBottom: "var(--space-6)",
+      }}>
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
+      <h1 style={{ fontSize: "var(--font-size-28)", fontWeight: "var(--font-weight-bold)", letterSpacing: "var(--letter-spacing-tight)", margin: "0 0 var(--space-3)" }}>
+        소중한 의견 감사해요!
+      </h1>
+      <p style={{ fontSize: "var(--font-size-17)", color: "var(--color-text-secondary)", lineHeight: "var(--line-height-relaxed)", margin: 0, maxWidth: 300 }}>
+        {count}개 문항에 답해주셨어요.<br/>
+        남겨준 의견은 다음 업데이트에<br/>꼭 반영할게요. 🙌
+      </p>
+      <button onClick={onReset} style={{
+        marginTop: "var(--space-8)", background: "transparent", border: "none", color: accent,
+        fontSize: "var(--font-size-15)", fontWeight: "var(--font-weight-semibold)",
+        fontFamily: "var(--font-sans-korean)", cursor: "pointer", padding: "var(--space-2)",
+      }}>다시 작성하기</button>
+    </div>
+  );
+}
+
+function Inbox({ accent, onBack }) {
+  const [items, setItems] = useState(null);
+  const [err, setErr] = useState("");
+  const load = async () => {
+    setItems(null); setErr("");
+    try { const r = await listResponses(); r.sort((a, b) => b.time - a.time); setItems(r); }
+    catch (e) { setErr("불러오기에 실패했어요."); setItems([]); }
+  };
+  useEffect(() => { load(); }, []);
+  const remove = async (id) => { await deleteResponse(id); setItems((p) => p.filter((x) => x.id !== id)); };
+
+  return (
+    <div>
+      <div style={{
+        position: "sticky", top: 0, zIndex: 50, background: "rgba(255,255,255,0.82)",
+        backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
+        borderBottom: "1px solid var(--color-separator)",
+        padding: "12px var(--space-4)", display: "flex", alignItems: "center", justifyContent: "space-between",
+      }}>
+        <button onClick={onBack} style={{ background: "transparent", border: "none", color: accent, fontSize: "var(--font-size-15)", fontWeight: "var(--font-weight-semibold)", fontFamily: "var(--font-sans-korean)", cursor: "pointer", padding: 0 }}>‹ 돌아가기</button>
+        <span style={{ fontSize: "var(--font-size-13)", fontWeight: "var(--font-weight-semibold)" }}>받은 의견 {items ? items.length : ""}</span>
+        <button onClick={load} style={{ background: "transparent", border: "none", color: accent, fontSize: "var(--font-size-13)", fontFamily: "var(--font-sans-korean)", cursor: "pointer", padding: 0 }}>새로고침</button>
+      </div>
+
+      <div style={{ padding: "var(--space-4) var(--space-4) var(--space-10)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+        {err && <div style={{ color: "var(--color-danger)", fontSize: "var(--font-size-13)" }}>{err}</div>}
+        {items === null && <div style={{ textAlign: "center", color: "var(--color-text-tertiary)", padding: "var(--space-10) 0", fontSize: "var(--font-size-15)" }}>불러오는 중…</div>}
+        {items !== null && items.length === 0 && (
+          <div style={{ textAlign: "center", color: "var(--color-text-tertiary)", padding: "var(--space-10) 0", fontSize: "var(--font-size-15)" }}>아직 받은 의견이 없어요.</div>
+        )}
+        {items !== null && items.map((it) => (
+          <section key={it.id} style={{ background: "var(--color-bg-primary)", borderRadius: "var(--radius-lg)", padding: "var(--space-4)", boxShadow: "var(--shadow-sm)" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "var(--space-3)" }}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: "var(--space-2)" }}>
+                <span style={{ fontWeight: "var(--font-weight-semibold)", fontSize: "var(--font-size-15)" }}>{it.name}</span>
+                <span style={{ fontSize: "var(--font-size-11)", color: "var(--color-text-tertiary)" }}>{fmtTime(it.time)}</span>
+              </div>
+              <button onClick={() => remove(it.id)} title="삭제" style={{ background: "transparent", border: "none", color: "var(--color-text-tertiary)", cursor: "pointer", fontSize: "var(--font-size-12)", padding: 0 }}>삭제</button>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+              {ALL_Q.map((q) => {
+                const v = (it.answers && it.answers[q.key] || "").trim();
+                if (!v) return null;
+                return (
+                  <div key={q.key}>
+                    <div style={{ fontSize: "var(--font-size-12)", fontWeight: "var(--font-weight-semibold)", color: q.color, marginBottom: 2 }}>{q.emoji} {q.label}</div>
+                    <div style={{ fontSize: "var(--font-size-15)", lineHeight: "var(--line-height-relaxed)", whiteSpace: "pre-wrap" }}>{v}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [name, setName] = useState("");
+  const [answers, setAnswers] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const [shake, setShake] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [view, setView] = useState("form"); // form | inbox
+
+  const allQuestions = t.showExtra ? [...QUESTIONS, EXTRA] : QUESTIONS;
+  const coreDone = QUESTIONS.filter((q) => (answers[q.key] || "").trim().length > 0).length;
+  const totalDone = allQuestions.filter((q) => (answers[q.key] || "").trim().length > 0).length;
+
+  useEffect(() => { document.documentElement.style.setProperty("--accent", t.accent); }, [t.accent]);
+
+  const setAnswer = (key, val) => setAnswers((a) => ({ ...a, [key]: val }));
+
+  const nameMissing = t.requireName && name.trim().length === 0;
+  const emptyAll = totalDone === 0;
+  const canSubmit = !nameMissing && !emptyAll && !saving;
+
+  const submit = async () => {
+    if (!canSubmit) {
+      setShake(true);
+      setTimeout(() => setShake(false), 500);
+      return;
+    }
+    setSaving(true);
+    const entry = {
+      id: Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+      name: name.trim() || "익명",
+      answers: { ...answers },
+      time: Date.now(),
+    };
+    await saveResponse(entry);
+    setSaving(false);
+    setSubmitted(true);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  const reset = () => { setSubmitted(false); setAnswers({}); setName(""); };
+
+  if (view === "inbox") {
+    return (<div className="page"><div className="phone">
+      <Inbox accent={t.accent} onBack={() => { setView("form"); setSubmitted(false); }} />
+      <TweaksUI t={t} setTweak={setTweak} />
+    </div></div>);
+  }
+
+  if (submitted) {
+    return (<div className="page"><div className="phone">
+      <ThankYou count={totalDone} accent={t.accent} onReset={reset} />
+      <TweaksUI t={t} setTweak={setTweak} />
+    </div></div>);
+  }
+
+  return (
+    <div className="page"><div className="phone">
+      <ProgressBar done={coreDone} total={QUESTIONS.length} accent={t.accent} />
+
+      <header style={{ padding: "var(--space-8) var(--space-5) var(--space-6)", textAlign: "center" }}>
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: "var(--space-5)" }}>
+          <AppIcon onLongPress={() => setView("inbox")} />
+        </div>
+        <h1 style={{ fontSize: "var(--font-size-28)", fontWeight: "var(--font-weight-bold)", letterSpacing: "var(--letter-spacing-tight)", lineHeight: "var(--line-height-tight)", margin: "0 0 var(--space-3)" }}>
+          영단플을 더 좋게<br/>만들어 주세요
+        </h1>
+        <p style={{ fontSize: "var(--font-size-15)", color: "var(--color-text-secondary)", lineHeight: "var(--line-height-relaxed)", margin: "0 auto", maxWidth: 320 }}>
+          써보면서 느낀 불편한 점, 바라는 점을<br/>솔직하게 들려주세요. 모든 문항은 선택이에요.
+        </p>
+      </header>
+
+      <main style={{ padding: "0 var(--space-4) var(--space-10)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+        <section style={{ background: "var(--color-bg-primary)", borderRadius: "var(--radius-lg)", padding: "var(--space-4)", boxShadow: "var(--shadow-sm)" }}>
+          <label style={{ display: "block", fontSize: "var(--font-size-15)", fontWeight: "var(--font-weight-semibold)", marginBottom: "var(--space-2)" }}>
+            닉네임 {t.requireName
+              ? <span style={{ color: "var(--color-danger)" }}>*</span>
+              : <span style={{ color: "var(--color-text-tertiary)", fontWeight: "var(--font-weight-regular)" }}>(선택)</span>}
+          </label>
+          <input type="text" value={name} maxLength={20}
+            onChange={(e) => setName(e.target.value)} placeholder="누가 남긴 의견인지 표시돼요"
+            style={{
+              width: "100%", height: 44, border: "none", outline: "none",
+              background: "var(--color-fill-quaternary)", borderRadius: "var(--radius-md)",
+              padding: "0 14px", fontSize: "var(--font-size-17)", fontFamily: "var(--font-sans-korean)",
+              boxShadow: nameMissing && shake ? "inset 0 0 0 2px var(--color-danger)" : "inset 0 0 0 1px var(--color-separator)",
+            }} />
+        </section>
+
+        {allQuestions.map((q, i) => (
+          <QuestionCard key={q.key} q={q} index={i} value={answers[q.key] || ""}
+            onChange={(v) => setAnswer(q.key, v)} accent={t.accent} />
+        ))}
+
+        <div style={{ marginTop: "var(--space-4)", animation: shake ? "shakeX 0.45s" : "none" }}>
+          <button onClick={submit} style={{
+            width: "100%", height: "52px", border: "none", borderRadius: "var(--radius-md)",
+            background: canSubmit ? t.accent : "var(--color-gray-300)", color: "white",
+            fontSize: "var(--font-size-17)", fontWeight: "var(--font-weight-semibold)",
+            fontFamily: "var(--font-sans-korean)", cursor: canSubmit ? "pointer" : "not-allowed",
+            boxShadow: canSubmit ? "var(--shadow-md)" : "none",
+            transition: "background 0.2s ease, transform 0.1s ease",
+          }}
+          onMouseDown={(e) => canSubmit && (e.currentTarget.style.transform = "scale(0.985)")}
+          onMouseUp={(e) => e.currentTarget.style.transform = "none"}
+          onMouseLeave={(e) => e.currentTarget.style.transform = "none"}
+          >{saving ? "제출 중…" : "제출하기"}</button>
+          <p style={{ textAlign: "center", fontSize: "var(--font-size-12)", color: "var(--color-text-tertiary)", margin: "var(--space-3) 0 0", lineHeight: "var(--line-height-normal)" }}>
+            {nameMissing ? "닉네임을 입력해 주세요"
+              : emptyAll ? "한 가지라도 적어주시면 제출할 수 있어요"
+              : "익명으로 처리되며 언제든 다시 작성할 수 있어요"}
+          </p>
+        </div>
+      </main>
+
+      <TweaksUI t={t} setTweak={setTweak} />
+    </div></div>
+  );
+}
+
+function TweaksUI({ t, setTweak }) {
+  return (
+    <TweaksPanel>
+      <TweakSection label="스타일" />
+      <TweakColor label="강조 색상" value={t.accent}
+        options={["#007AFF", "#FF9500", "#AF52DE", "#34C759", "#FF2D55"]}
+        onChange={(v) => setTweak("accent", v)} />
+      <TweakSection label="문항" />
+      <TweakToggle label="‘자유롭게 하고 싶은 말’ 문항" value={t.showExtra}
+        onChange={(v) => setTweak("showExtra", v)} />
+      <TweakToggle label="닉네임 필수" value={t.requireName}
+        onChange={(v) => setTweak("requireName", v)} />
+    </TweaksPanel>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
